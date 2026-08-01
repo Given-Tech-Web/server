@@ -54,9 +54,19 @@ export default function EnvironmentCard() {
       </div>
 
       <div className="p-6">
+        {/* 오프라인 경고 배너 추가 */}
+        {weatherData?.isOffline && (
+          <div className="mb-4 bg-red-50 border border-red-200 text-red-600 px-4 py-2 rounded-lg text-sm flex items-center">
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            인터넷 연결 끊김: 날씨 정보를 갱신할 수 없습니다.
+          </div>
+        )}
+
         {/* Main Weather Display */}
         {weatherData && (
-          <div className="mb-6">
+          <div className={`mb-6 ${weatherData.isOffline ? 'opacity-50 grayscale' : ''}`}>
             <div className="flex items-center justify-between bg-white rounded-2xl p-5 shadow-md border border-gray-100">
               <div className="flex items-center space-x-4">
                 <div className="bg-gradient-to-br from-blue-100 to-purple-100 rounded-2xl p-2">
