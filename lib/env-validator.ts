@@ -36,16 +36,21 @@ class EnvValidator {
   private optionalVars: string[] = [];
 
   constructor() {
-    // Define required variables based on environment
+// Define required variables based on environment
     if (typeof window === 'undefined') {
-      // Server-side required variables
+      // 서버 사이드 필수 변수에서 USERNAME, PASSWORD 제거
       this.requiredVars = [
         'HIVEMQ_HOST',
         'HIVEMQ_PORT',
-        'HIVEMQ_USERNAME',
-        'HIVEMQ_PASSWORD',
       ];
-      this.optionalVars = ['API_KEY', 'VERCEL_ENV', 'NODE_ENV'];
+      // 선택(Optional) 변수로 이동
+      this.optionalVars = [
+        'HIVEMQ_USERNAME', 
+        'HIVEMQ_PASSWORD', 
+        'API_KEY', 
+        'VERCEL_ENV', 
+        'NODE_ENV'
+      ];
     } else {
       // Client-side doesn't need direct access to these
       this.requiredVars = [];

@@ -10,53 +10,34 @@ const MQTT_CONFIG = {
 
 export async function GET() {
   try {
-    console.log('[API] MQTT Config check:', {
-      hasHost: !!MQTT_CONFIG.host,
-      hasPort: !!MQTT_CONFIG.port,
-      hasUsername: !!MQTT_CONFIG.username,
-      hasPassword: !!MQTT_CONFIG.password,
-      host: MQTT_CONFIG.host?.substring(0, 10) + '...',
-    });
-
-    // Validate required configuration
-    if (!MQTT_CONFIG.host || !MQTT_CONFIG.port || !MQTT_CONFIG.username || !MQTT_CONFIG.password) {
-      console.error('[API] Missing MQTT configuration:', {
-        host: MQTT_CONFIG.host,
-        port: MQTT_CONFIG.port,
-        username: MQTT_CONFIG.username,
-        hasPassword: !!MQTT_CONFIG.password
-      });
+    // Validate required configuration (username, password 조건 제거)
+    if (!MQTT_CONFIG.host || !MQTT_CONFIG.port) {
       return NextResponse.json(
-        { error: 'MQTT configuration is incomplete' },
+        { error: 'MQTT configuration is incomplete (host or port missing)' },
         { status: 500 }
       );
     }
 
-    // Return sanitized configuration
-    // In production, you might want to return a token instead of credentials
+    // 로컬호스트 여부 판별 (127.0.0.1 이면 일반 ws, 외부 클라우드면 wss)
+    const isLocal = MQTT_CONFIG.host === '127.0.0.1' || MQTT_CONFIG.host === 'localhost';
+
     return NextResponse.json({
       host: MQTT_CONFIG.host,
-      port: parseInt(MQTT_CONFIG.port || '8884'),
-      // For enhanced security, consider implementing a token-based system
-      // where the client receives a temporary token instead of actual credentials
+      port: parseInt(MQTT_CONFIG.port),
       credentials: {
-        username: MQTT_CONFIG.username,
-        password: MQTT_CONFIG.password,
+        username: MQTT_CONFIG.username || '',
+        password: MQTT_CONFIG.password || '',
       },
-      // Additional configuration
       config: {
         reconnectPeriod: 5000,
         connectTimeout: 30000,
         clean: true,
-        protocol: 'wss',
+        protocol: isLocal ? 'ws' : 'wss', // 핵심! 로컬이면 ws 사용
       }
     });
   } catch (error) {
     console.error('Error fetching MQTT config:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch MQTT configuration' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch MQTT configuration' }, { status: 500 });
   }
 }
 
