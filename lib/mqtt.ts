@@ -49,42 +49,38 @@ class MQTTService {
     const username = process.env.NEXT_PUBLIC_HIVEMQ_USERNAME;
     const password = process.env.NEXT_PUBLIC_HIVEMQ_PASSWORD;
 
-    if (!host || !username || !password) {
-      console.error('❌ Missing required MQTT environment variables', {
-        hasHost: !!host,
-        host: host || 'MISSING',
-        hasUsername: !!username,
-        username: username || 'MISSING',
-        hasPassword: !!password,
-        passwordLength: password?.length || 0,
-      });
-      console.error('💡 Check your .env or .env.local file');
-      console.error('💡 Make sure to restart dev server after changing .env files');
-      this.isConnecting = false; // 🔒 Reset flag
+    if (!host) {
+      console.error('❌ Missing required MQTT host variable');
+      this.isConnecting = false;
       return;
     }
 
-    const url = `wss://${host}:${port}/mqtt`;
+    // 2. 접속 환경 자동 감지 로직 추가
+    // 호스트가 로컬(127.0.0.1 또는 localhost)이면 Edge 모드(ws), 아니면 Cloud 모드(wss)
+    const isLocal = host === '127.0.0.1' || host === 'localhost';
+    const protocol = isLocal ? 'ws' : 'wss';
+    
+    // HiveMQ 클라우드는 주소 뒤에 /mqtt 패스가 붙지만, 로컬 Mosquitto는 붙지 않음
+    const path = isLocal ? '' : '/mqtt';
+    const url = `${protocol}://${host}:${port}${path}`;
 
-    console.log('✅ Connecting to MQTT broker:', {
+    console.log(`✅ Connecting to MQTT broker (${isLocal ? 'Edge/Local' : 'Cloud'} Mode):`, {
       url,
-      username: username.substring(0, 15) + '...',
       port,
-      passwordLength: password.length,
+      hasUsername: !!username
     });
 
-    // Don't encode credentials - MQTT.js handles this internally
-    // Data arrives every 30 seconds, so adjust timeouts accordingly
+    // 3. mqtt.connect 옵션 동적 할당
     this.client = mqtt.connect(url, {
-      username: username,  // Use plain username, not encoded
-      password: password,  // Use plain password, not encoded
+      username: username ? username : undefined, // 값이 없으면 undefined로 익명 접속 허용
+      password: password ? password : undefined,
       clientId: `mysolar_dashboard_${Math.random().toString(16).substring(2, 10)}`,
-      protocol: 'wss',
-      reconnectPeriod: 5000,      // Retry connection every 5 seconds
-      connectTimeout: 45000,       // Wait 45 seconds for connection (longer than data interval)
+      protocol: protocol as any, // 'ws' 또는 'wss' 자동 적용
+      reconnectPeriod: 5000,
+      connectTimeout: 45000,
       clean: true,
-      rejectUnauthorized: true,
-      keepalive: 60,               // Send keepalive every 60 seconds
+      rejectUnauthorized: !isLocal, // 로컬 접속 시에는 인증서 검증 무시
+      keepalive: 60,
     });
 
     this.client.on('connect', () => {

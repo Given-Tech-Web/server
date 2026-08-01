@@ -103,8 +103,8 @@ class SecureMQTTService {
       console.log('Connecting to MQTT broker...');
 
       this.client = mqtt.connect(url, {
-        username: credentials.username,
-        password: credentials.password,
+        username: credentials.username ? credentials.username : undefined,
+        password: credentials.password ? credentials.password : undefined,
         clientId: `mysolar_dashboard_${Math.random().toString(16).substring(2, 10)}`,
         protocol: config.protocol as any,
         reconnectPeriod: config.reconnectPeriod,
