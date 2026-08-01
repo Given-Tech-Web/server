@@ -13,6 +13,7 @@ interface WeatherData {
   pressure: number;
   cloudiness: number;
   city: string;
+  isOffline?: boolean;
 }
 
 export default function EnvironmentCard() {
