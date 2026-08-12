@@ -133,10 +133,10 @@ export default function ConnectionStatus({
                 <span className="text-sm text-gray-600">Status</span>
                 <span
                   className={`text-sm font-medium ${
-                    isConnected ? 'text-green-600' : 'text-red-600'
+                    isDeviceOnline ? 'text-green-600' : 'text-red-600'
                   }`}
                 >
-                  {isConnected ? 'Connected' : 'Disconnected'}
+                  {isDeviceOnline ? 'Connected' : 'Disconnected'}
                 </span>
               </div>
 

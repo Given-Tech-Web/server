@@ -56,7 +56,7 @@ function DashboardContent() {
             <div className="flex-1 flex items-center justify-end text-sm">
               <span className={`inline-block w-2 h-2 rounded-full mr-2 ${isDeviceOnline ? 'bg-green-500' : 'bg-red-500'}`}></span>
               <span className={isDeviceOnline ? 'text-green-600' : 'text-red-600'}>
-                {isConnected ? 'Connected' : 'Disconnected'}
+                {isDeviceOnline ? 'Connected' : 'Disconnected'}
               </span>
               {lastUpdate && (
                 <span className="text-gray-500 ml-2">
