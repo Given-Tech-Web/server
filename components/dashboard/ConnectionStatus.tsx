@@ -20,6 +20,25 @@ export default function ConnectionStatus({
   const [showDetails, setShowDetails] = useState(false);
   const [isReconnecting, setIsReconnecting] = useState(false);
 
+  const [isDeviceOnline, setIsDeviceOnline] = useState(false);
+
+  useEffect(() => {
+    const checkDevice = () => {
+      if (!isConnected || !lastUpdate) {
+        setIsDeviceOnline(false);
+        return;
+      }
+      const lastTime = new Date(lastUpdate).getTime();
+      const now = Date.now();
+      // 마지막 통신 이후 90초(90000ms)가 지나면 장비가 꺼진 것으로 판단
+      setIsDeviceOnline((now - lastTime) < 40000); 
+    };
+
+    checkDevice();
+    const timer = setInterval(checkDevice, 3000);
+    return () => clearInterval(timer);
+  }, [isConnected, lastUpdate]);
+
   // Auto-hide details when connected
   useEffect(() => {
     if (isConnected) {
@@ -56,7 +75,7 @@ export default function ConnectionStatus({
       <button
         onClick={() => setShowDetails(!showDetails)}
         className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-all ${
-          isConnected
+          isDeviceOnline
             ? 'bg-green-50 hover:bg-green-100'
             : 'bg-red-50 hover:bg-red-100 animate-pulse'
         }`}
@@ -64,19 +83,19 @@ export default function ConnectionStatus({
         <div className="relative">
           <span
             className={`inline-block w-2 h-2 rounded-full ${
-              isConnected ? 'bg-green-500' : 'bg-red-500'
+              isDeviceOnline ? 'bg-green-500' : 'bg-red-500'
             }`}
           />
-          {isConnected && (
+          {isDeviceOnline && (
             <span className="absolute inset-0 w-2 h-2 rounded-full bg-green-400 animate-ping" />
           )}
         </div>
         <span
           className={`text-sm font-medium ${
-            isConnected ? 'text-green-700' : 'text-red-700'
+            isDeviceOnline ? 'text-green-700' : 'text-red-700'
           }`}
         >
-          {isConnected ? 'Connected' : 'Disconnected'}
+          {isDeviceOnline ? 'Connected' : 'Disconnected'}
         </span>
         {!isConnected && reconnectAttempts > 0 && (
           <span className="text-xs text-red-600">

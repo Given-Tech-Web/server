@@ -20,6 +20,7 @@ function DashboardContent() {
   const currentDeviceId = searchParams.get('device_id') || 'solar_system_001';
 
   const { data, isConnected, isInitialLoading, connectionStatus, lastUpdate, reconnect } = useMQTTData({ deviceId: currentDeviceId });
+  const isDeviceOnline = isConnected && lastUpdate && (Date.now() - new Date(lastUpdate).getTime() < 40000);
 
   return (
     <>
@@ -53,8 +54,8 @@ function DashboardContent() {
               />
             </div>
             <div className="flex-1 flex items-center justify-end text-sm">
-              <span className={`inline-block w-2 h-2 rounded-full mr-2 ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}></span>
-              <span className={isConnected ? 'text-green-600' : 'text-red-600'}>
+              <span className={`inline-block w-2 h-2 rounded-full mr-2 ${isDeviceOnline ? 'bg-green-500' : 'bg-red-500'}`}></span>
+              <span className={isDeviceOnline ? 'text-green-600' : 'text-red-600'}>
                 {isConnected ? 'Connected' : 'Disconnected'}
               </span>
               {lastUpdate && (
