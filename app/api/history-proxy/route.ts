@@ -10,12 +10,23 @@ export async function GET(request: Request) {
 
   try {
     const res = await fetch(pythonApiUrl);
-    if (!res.ok) throw new Error('파이썬 서버 응답 에러');
+    
+    if (!res.ok) {
+      const errorText = await res.text();
+      return NextResponse.json({ 
+        error: "파이썬 서버에서 에러가 발생했습니다.", 
+        status: res.status,
+        details: errorText 
+      }, { status: res.status });
+    }
     
     const data = await res.json();
-    
     return NextResponse.json(data);
-  } catch (error) {
-    return NextResponse.json({ error: '데이터를 가져오지 못했습니다.' }, { status: 500 });
+    
+  } catch (error: any) {
+    return NextResponse.json({ 
+      error: "파이썬 서버에 연결할 수 없습니다.", 
+      reason: error.message 
+    }, { status: 500 });
   }
 }
