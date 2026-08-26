@@ -84,21 +84,65 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
         </div>
       </div>
 
-      <div className="w-full overflow-x-auto overflow-y-hidden pb-4 custom-scrollbar">
-        <div style={{ minWidth: `${Math.max(chartData.length * 40, 800)}px`, height: '300px' }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} tickMargin={10} />
-              <YAxis tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} />
-              <Legend verticalAlign="top" height={36} />
-              <Line type="monotone" dataKey="solar" name="태양광 (kWh)" stroke="#F59E0B" strokeWidth={3} dot={false} activeDot={{ r: 6 }} />
-              <Line type="monotone" dataKey="battery" name="배터리 (kWh)" stroke="#10B981" strokeWidth={3} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+<div className="w-full overflow-x-auto overflow-y-hidden pb-4 custom-scrollbar">
+          <div style={{ minWidth: `${Math.max(chartData.length * 40, 800)}px`, height: '300px' }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} tickMargin={10} />
+                
+                <YAxis 
+                  yAxisId="left" 
+                  tick={{ fontSize: 11, fill: '#F59E0B' }} 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tickFormatter={(value) => `${Number(value).toFixed(1)} kW`} 
+                />
+                
+                <YAxis 
+                  yAxisId="right" 
+                  orientation="right" 
+                  tick={{ fontSize: 11, fill: '#10B981' }} 
+                  axisLine={false} 
+                  tickLine={false}
+                  domain={[0, 1]}
+                  tickFormatter={(value) => `${(Number(value) * 100).toFixed(0)}%`} 
+                />
+                
+                <Tooltip 
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} 
+                  formatter={(value: number, name: string) => {
+                    if (name === "배터리 잔량") {
+                      return [`${(value * 100).toFixed(1)}%`, name];
+                    }
+                    return [`${value.toFixed(2)} kW`, name];
+                  }}
+                />
+                <Legend verticalAlign="top" height={36} />
+                
+                <Line 
+                  yAxisId="left" 
+                  type="monotone" 
+                  dataKey="solar" 
+                  name="태양광 발전" 
+                  stroke="#F59E0B" 
+                  strokeWidth={3} 
+                  dot={false} 
+                  activeDot={{ r: 6 }} 
+                />
+                <Line 
+                  yAxisId="right" 
+                  type="monotone" 
+                  dataKey="battery" 
+                  name="배터리 잔량" 
+                  stroke="#10B981" 
+                  strokeWidth={3} 
+                  dot={false} 
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
         </div>
-      </div>
     </div>
   );
 }
