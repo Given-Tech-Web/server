@@ -43,7 +43,7 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
     }
 
     try {
-      const res = await fetch(`http://220.69.222.151:8293/api/solar/history?device_id=${deviceId}&start=${startDate}&end=${endDate}`);
+      const res = await fetch(`/api/history-proxy?device_id=${deviceId}&start=${startDate}&end=${endDate}`);
       
       if (!res.ok) {
         throw new Error('데이터를 불러오는데 실패했습니다.');
