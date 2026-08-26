@@ -18,7 +18,6 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
     setEndDate(today.toISOString().split('T')[0]);
   }, []);
 
-  // 날짜나 deviceId가 변경될 때마다 데이터를 다시 불러옵니다.
   useEffect(() => {
     if (startDate && endDate && deviceId) {
       fetchHistoryData();
@@ -44,9 +43,7 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
     }
 
     try {
-      // 💡 2. 가상 데이터 생성 코드를 지우고, 주석 처리했던 실제 API 호출 코드를 살립니다!
-      // deviceId 파라미터도 함께 넘겨줍니다.
-      const res = await fetch(`/api/solar/history?device_id=${deviceId}&start=${startDate}&end=${endDate}`);
+      const res = await fetch(`http://220.69.222.151:8293/api/solar/history?device_id=${deviceId}&start=${startDate}&end=${endDate}`);
       
       if (!res.ok) {
         throw new Error('데이터를 불러오는데 실패했습니다.');
@@ -54,7 +51,6 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
 
       const data = await res.json();
       
-      // 💡 3. API에서 응답받은 실제 데이터를 차트에 곧바로 세팅합니다.
       setChartData(data);
       
     } catch (error) {
