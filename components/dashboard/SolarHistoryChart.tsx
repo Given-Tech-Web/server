@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Brush 
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
 } from 'recharts';
 
 export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
@@ -57,7 +57,6 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
     }
   };
 
-  // 3. 버튼 클릭 핸들러
   const handleSearch = () => {
     fetchData(startDate, endDate);
   };
@@ -80,7 +79,7 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
           <input 
             type="date" 
             value={endDate} 
-            max={new Date().toISOString().split('T')[0]}
+            max={new Date().toISOString().split('T')[0]} 
             onChange={(e) => setEndDate(e.target.value)} 
             className="bg-transparent outline-none cursor-pointer" 
           />
@@ -94,70 +93,64 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
         </div>
       </div>
 
-      <div className="w-full" style={{ height: '350px' }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-            
-            <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} tickMargin={10} minTickGap={30} />
-            
-            <YAxis 
-              yAxisId="left" 
-              tick={{ fontSize: 11, fill: '#F59E0B' }} 
-              axisLine={false} 
-              tickLine={false} 
-              tickFormatter={(value) => `${Number(value).toFixed(1)} kW`} 
-            />
-            
-            <YAxis 
-              yAxisId="right" 
-              orientation="right" 
-              tick={{ fontSize: 11, fill: '#10B981' }} 
-              axisLine={false} 
-              tickLine={false}
-              tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
-            />
-            
-            <Tooltip 
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} 
-              formatter={(value: number, name: string) => {
-                if (name === "배터리 용량") {
-                  return [`${value.toFixed(1)} kWh`, name];
-                }
-                return [`${value.toFixed(2)} kW`, name];
-              }}
-            />
-            <Legend verticalAlign="top" height={36} />
-            
-            <Line 
-              yAxisId="left" 
-              type="monotone" 
-              dataKey="solar" 
-              name="태양광 발전" 
-              stroke="#F59E0B" 
-              strokeWidth={3} 
-              dot={false} 
-              activeDot={{ r: 6 }} 
-            />
-            <Line 
-              yAxisId="right" 
-              type="monotone" 
-              dataKey="battery" 
-              name="배터리 용량" 
-              stroke="#10B981" 
-              strokeWidth={3} 
-              dot={false} 
-            />
-
-            <Brush 
-              dataKey="date" 
-              height={30} 
-              stroke="#CBD5E1" 
-              fill="#F8FAFC"
-              startIndex={Math.max(0, chartData.length - 24)} 
-            />
-          </LineChart>
-        </ResponsiveContainer>
+      <div className="w-full overflow-x-auto overflow-y-hidden pb-4 custom-scrollbar">
+        <div style={{ minWidth: `${Math.max(chartData.length * 40, 800)}px`, height: '350px' }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+              
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} tickMargin={10} minTickGap={20} />
+              
+              <YAxis 
+                yAxisId="left" 
+                tick={{ fontSize: 11, fill: '#F59E0B' }} 
+                axisLine={false} 
+                tickLine={false} 
+                tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
+              />
+              
+              <YAxis 
+                yAxisId="right" 
+                orientation="right" 
+                tick={{ fontSize: 11, fill: '#10B981' }} 
+                axisLine={false} 
+                tickLine={false}
+                tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
+              />
+              
+              <Tooltip 
+                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} 
+                formatter={(value: number, name: string) => {
+                  if (name === "배터리 용량") {
+                    return [`${value.toFixed(1)} kWh`, name];
+                  }
+                  return [`${value.toFixed(2)} kW`, name];
+                }}
+              />
+              <Legend verticalAlign="top" height={36} />
+              
+              <Line 
+                yAxisId="left" 
+                type="monotone" 
+                dataKey="solar" 
+                name="태양광 발전" 
+                stroke="#F59E0B" 
+                strokeWidth={3} 
+                dot={false} 
+                activeDot={{ r: 6 }} 
+              />
+              <Line 
+                yAxisId="right" 
+                type="monotone" 
+                dataKey="battery" 
+                name="배터리 용량" 
+                stroke="#10B981" 
+                strokeWidth={3} 
+                dot={false} 
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </div>
   );
