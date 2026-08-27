@@ -11,7 +11,6 @@ import EnvironmentCard from '@/components/dashboard/EnvironmentCard';
 import IndoorSensorCard from '@/components/dashboard/IndoorSensorCard';
 import CarbonSavings from '@/components/dashboard/CarbonSavings';
 import EnergySummary from '@/components/dashboard/EnergySummary';
-import SolarHistoryChart from '@/components/dashboard/SolarHistoryChart';
 import AlertsPanel from '@/components/dashboard/AlertsPanel';
 import LoadingOverlay from '@/components/dashboard/LoadingOverlay';
 import Image from 'next/image';
@@ -71,10 +70,6 @@ function DashboardContent() {
 
       {/* Main Dashboard Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-        <div className="mb-6">
-          <SolarHistoryChart deviceId={currentDeviceId} />
-        </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <InverterStatus data={data} />
