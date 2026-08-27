@@ -130,26 +130,24 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
             />
             <Legend verticalAlign="top" height={36} />
             
-            <Line 
+            <YAxis 
               yAxisId="left" 
-              type="linear"  /* 곡선 계산을 없애서 속도 10배 향상 */
-              dataKey="solar" 
-              name="태양광 발전" 
-              stroke="#F59E0B" 
-              strokeWidth={2} 
-              dot={false} 
-              activeDot={{ r: 6 }} 
-              isAnimationActive={false} /* 드래그할 때 멈추는 현상 완벽 해결! */
+              tick={{ fontSize: 11, fill: '#F59E0B' }} 
+              axisLine={false} 
+              tickLine={false} 
+              tickFormatter={(value) => `${Number(value).toFixed(1)} kW`} 
+              domain={[0, (dataMax: number) => (dataMax === 0 ? 1 : dataMax)]} 
             />
-            <Line 
+            
+            {/* 🔋 오른쪽 Y축 (배터리 용량) */}
+            <YAxis 
               yAxisId="right" 
-              type="linear" 
-              dataKey="battery" 
-              name="배터리 용량" 
-              stroke="#10B981" 
-              strokeWidth={2} 
-              dot={false} 
-              isAnimationActive={false} /* 애니메이션 끄기 필수 */
+              orientation="right" 
+              tick={{ fontSize: 11, fill: '#10B981' }} 
+              axisLine={false} 
+              tickLine={false}
+              tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
+              domain={[0, (dataMax: number) => (dataMax === 0 ? 10 : dataMax)]} 
             />
 
             <Brush 
