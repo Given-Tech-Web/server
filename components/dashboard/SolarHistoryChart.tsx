@@ -26,7 +26,6 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
     }
   }, [deviceId]);
 
-  // 2. 조회 함수
   const fetchData = async (startStr: string, endStr: string) => {
     const start = new Date(startStr);
     const end = new Date(endStr);
@@ -36,7 +35,6 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
       return;
     }
 
-    // 💡 변경: 최대 조회 기간을 7일에서 365일(1년)로 확장!
     const diffDays = Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
     if (diffDays > 366) { 
       alert('데이터는 한 번에 최대 1년(365일)까지만 조회할 수 있습니다.');
@@ -52,16 +50,13 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
 
       const rawData = await res.json();
       
-      // 💡 해결책 1: 모든 데이터를 확실한 숫자형(Number)으로 변환합니다!
+      // 문자를 숫자로 확실하게 변환
       const formattedData = rawData.map((item: any) => ({
         date: item.date,
-        solar: Number(item.solar) || 0,     // 문자로 들어와도 숫자로 변경
-        battery: Number(item.battery) || 0  // 문자로 들어와도 숫자로 변경
+        solar: Number(item.solar) || 0,
+        battery: Number(item.battery) || 0
       }));
 
-      // 디버깅용: F12 개발자 도구 콘솔에서 데이터가 예쁘게 들어오는지 확인
-      console.log("📊 변환된 데이터 샘플:", formattedData[0]); 
-      
       setChartData(formattedData);
       
     } catch (error) {
@@ -113,34 +108,7 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
             
             <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} tickMargin={10} minTickGap={30} />
             
-            <YAxis 
-              yAxisId="left" 
-              tick={{ fontSize: 11, fill: '#F59E0B' }} 
-              axisLine={false} 
-              tickLine={false} 
-              tickFormatter={(value) => `${Number(value).toFixed(1)} kW`} 
-            />
-            
-            <YAxis 
-              yAxisId="right" 
-              orientation="right" 
-              tick={{ fontSize: 11, fill: '#10B981' }} 
-              axisLine={false} 
-              tickLine={false}
-              tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
-            />
-            
-            <Tooltip 
-              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} 
-              formatter={(value: number, name: string) => {
-                if (name === "배터리 용량") {
-                  return [`${value.toFixed(1)} kWh`, name];
-                }
-                return [`${value.toFixed(2)} kW`, name];
-              }}
-            />
-            <Legend verticalAlign="top" height={36} />
-            
+            {/* 💡 깔끔하게 정리된 Y축 (domain 에러 방어 코드 포함) */}
             <YAxis 
               yAxisId="left" 
               tick={{ fontSize: 11, fill: '#F59E0B' }} 
@@ -158,6 +126,40 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
               tickLine={false}
               tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
               domain={[0, (dataMax: number) => Math.max(Number(dataMax) || 0, 10)]} 
+            />
+            
+            <Tooltip 
+              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} 
+              formatter={(value: number, name: string) => {
+                if (name === "배터리 용량") {
+                  return [`${value.toFixed(1)} kWh`, name];
+                }
+                return [`${value.toFixed(2)} kW`, name];
+              }}
+            />
+            <Legend verticalAlign="top" height={36} />
+            
+            {/* 💡 실수로 지워졌던 꺾은선 컴포넌트 복구! (1년치 렌더링 렉 방지 설정 적용) */}
+            <Line 
+              yAxisId="left" 
+              type="linear" 
+              dataKey="solar" 
+              name="태양광 발전" 
+              stroke="#F59E0B" 
+              strokeWidth={2} 
+              dot={false} 
+              activeDot={{ r: 6 }} 
+              isAnimationActive={false} 
+            />
+            <Line 
+              yAxisId="right" 
+              type="linear" 
+              dataKey="battery" 
+              name="배터리 용량" 
+              stroke="#10B981" 
+              strokeWidth={2} 
+              dot={false} 
+              isAnimationActive={false} 
             />
 
             <Brush 
