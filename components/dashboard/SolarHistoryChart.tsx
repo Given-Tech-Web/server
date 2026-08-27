@@ -50,8 +50,19 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
         throw new Error('데이터를 불러오는데 실패했습니다.');
       }
 
-      const data = await res.json();
-      setChartData(data);
+      const rawData = await res.json();
+      
+      // 💡 해결책 1: 모든 데이터를 확실한 숫자형(Number)으로 변환합니다!
+      const formattedData = rawData.map((item: any) => ({
+        date: item.date,
+        solar: Number(item.solar) || 0,     // 문자로 들어와도 숫자로 변경
+        battery: Number(item.battery) || 0  // 문자로 들어와도 숫자로 변경
+      }));
+
+      // 디버깅용: F12 개발자 도구 콘솔에서 데이터가 예쁘게 들어오는지 확인
+      console.log("📊 변환된 데이터 샘플:", formattedData[0]); 
+      
+      setChartData(formattedData);
       
     } catch (error) {
       console.error(error);
@@ -136,10 +147,9 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
               axisLine={false} 
               tickLine={false} 
               tickFormatter={(value) => `${Number(value).toFixed(1)} kW`} 
-              domain={[0, (dataMax: number) => (dataMax === 0 ? 1 : dataMax)]} 
+              domain={[0, (dataMax: number) => Math.max(Number(dataMax) || 0, 1)]} 
             />
             
-            {/* 🔋 오른쪽 Y축 (배터리 용량) */}
             <YAxis 
               yAxisId="right" 
               orientation="right" 
@@ -147,7 +157,7 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
               axisLine={false} 
               tickLine={false}
               tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
-              domain={[0, (dataMax: number) => (dataMax === 0 ? 10 : dataMax)]} 
+              domain={[0, (dataMax: number) => Math.max(Number(dataMax) || 0, 10)]} 
             />
 
             <Brush 
