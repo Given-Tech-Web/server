@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Brush 
 } from 'recharts';
 
 export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
@@ -26,6 +26,7 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
     }
   }, [deviceId]);
 
+  // 2. 조회 함수
   const fetchData = async (startStr: string, endStr: string) => {
     const start = new Date(startStr);
     const end = new Date(endStr);
@@ -35,9 +36,10 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
       return;
     }
 
+    // 💡 변경: 최대 조회 기간을 7일에서 365일(1년)로 확장!
     const diffDays = Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays > 6) { 
-      alert('데이터는 최대 7일(일주일)까지만 조회할 수 있습니다.\n날짜를 다시 설정한 후 조회해주세요.');
+    if (diffDays > 366) { 
+      alert('데이터는 한 번에 최대 1년(365일)까지만 조회할 수 있습니다.');
       return;
     }
 
@@ -65,7 +67,7 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
     <div className="bg-white rounded-xl shadow-lg p-5 mb-6 w-full border border-gray-100">
       <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
         <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-          📊 주간 발전량 추이
+          📊 누적/주간 발전량 추이
         </h2>
         
         <div className="flex items-center gap-2 text-sm bg-gray-50 p-2 rounded-lg border border-gray-200">
@@ -93,64 +95,69 @@ export default function SolarHistoryChart({ deviceId }: { deviceId: string }) {
         </div>
       </div>
 
-      <div className="w-full overflow-x-auto overflow-y-hidden pb-4 custom-scrollbar">
-        <div style={{ minWidth: `${Math.max(chartData.length * 40, 800)}px`, height: '350px' }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-              
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} tickMargin={10} minTickGap={20} />
-              
-              <YAxis 
-                yAxisId="left" 
-                tick={{ fontSize: 11, fill: '#F59E0B' }} 
-                axisLine={false} 
-                tickLine={false} 
-                tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
-              />
-              
-              <YAxis 
-                yAxisId="right" 
-                orientation="right" 
-                tick={{ fontSize: 11, fill: '#10B981' }} 
-                axisLine={false} 
-                tickLine={false}
-                tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
-              />
-              
-              <Tooltip 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} 
-                formatter={(value: number, name: string) => {
-                  if (name === "배터리 용량") {
-                    return [`${value.toFixed(1)} kWh`, name];
-                  }
-                  return [`${value.toFixed(2)} kW`, name];
-                }}
-              />
-              <Legend verticalAlign="top" height={36} />
-              
-              <Line 
-                yAxisId="left" 
-                type="monotone" 
-                dataKey="solar" 
-                name="태양광 발전" 
-                stroke="#F59E0B" 
-                strokeWidth={3} 
-                dot={false} 
-                activeDot={{ r: 6 }} 
-              />
-              <Line 
-                yAxisId="right" 
-                type="monotone" 
-                dataKey="battery" 
-                name="배터리 용량" 
-                stroke="#10B981" 
-                strokeWidth={3} 
-                dot={false} 
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+      <div className="w-full" style={{ height: '380px' }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+            
+            <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} tickMargin={10} minTickGap={30} />
+            
+            <YAxis 
+              yAxisId="left" 
+              tick={{ fontSize: 11, fill: '#F59E0B' }} 
+              axisLine={false} 
+              tickLine={false} 
+              tickFormatter={(value) => `${Number(value).toFixed(1)} kW`} 
+            />
+            
+            <YAxis 
+              yAxisId="right" 
+              orientation="right" 
+              tick={{ fontSize: 11, fill: '#10B981' }} 
+              axisLine={false} 
+              tickLine={false}
+              tickFormatter={(value) => `${Number(value).toFixed(1)} kWh`} 
+            />
+            
+            <Tooltip 
+              contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }} 
+              formatter={(value: number, name: string) => {
+                if (name === "배터리 용량") {
+                  return [`${value.toFixed(1)} kWh`, name];
+                }
+                return [`${value.toFixed(2)} kW`, name];
+              }}
+            />
+            <Legend verticalAlign="top" height={36} />
+            
+            <Line 
+              yAxisId="left" 
+              type="monotone" 
+              dataKey="solar" 
+              name="태양광 발전" 
+              stroke="#F59E0B" 
+              strokeWidth={2} 
+              dot={false} 
+              activeDot={{ r: 6 }} 
+            />
+            <Line 
+              yAxisId="right" 
+              type="monotone" 
+              dataKey="battery" 
+              name="배터리 용량" 
+              stroke="#10B981" 
+              strokeWidth={2} 
+              dot={false} 
+            />
+
+            <Brush 
+              dataKey="date" 
+              height={30} 
+              stroke="#CBD5E1" 
+              fill="#F8FAFC"
+            />
+          </LineChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );
